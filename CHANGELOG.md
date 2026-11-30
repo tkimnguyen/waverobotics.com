@@ -1,5 +1,16 @@
 # Changes
 
+## 2026-11-26
+
+- The header logo's text (read out by screen readers and shown when images
+  don't load) says "Wave Robotics home" instead of "Plone Conference", left
+  over from the conference site; the "Plone Conference" tooltip on it is gone.
+  TODO now lists the expired shop post. (#26)
+- Content: the Blog page `/en/news` description, left over from the
+  conference site ("Everything about Plone Conference and Python Cerrado"),
+  now reads "News from Wave Robotics, FIRST Robotics team 2826: competitions,
+  outreach, fundraisers and team updates."
+
 ## 2026-11-25
 
 - The backend writes its access log and event log to files in the instance's
