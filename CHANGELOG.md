@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-15
+
+- Backend on Plone 6.2.4 (was 6.2.3).
+
 ## 2026-11-26
 
 - The header logo's text (read out by screen readers and shown when images
