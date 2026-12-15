@@ -2,7 +2,11 @@
 
 ## 2026-12-15
 
-- Backend on Plone 6.2.4 (was 6.2.3).
+- Backend on Plone 6.2.4, which includes the fixes from the Plone security
+  advisory of 2026-12-15
+  (https://plone.org/security/announcements/plone-security-advisory-20261215).
+  The hotfix Products.PloneHotfix20261215, applied on the server the same
+  morning, is no longer needed. (#27)
 
 ## 2026-11-26
 
