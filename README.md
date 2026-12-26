@@ -26,6 +26,7 @@ Open work is listed in [TODO.md](TODO.md); changes are in
 - `devops/production/compose.yml`: the production stack.
 - `devops/production/backup/`: the nightly content backup (script and systemd units).
 - `devops/production/alerts/`: email alerts from the server (failed services, full disk).
+- `devops/production/updates/`: alerts for the automatic OS updates (failed or stalled).
 - `devops/perf/loadtime.js`: measures full page loads in a headless browser.
 - `docs/slides/`: slides about the site for the team (Marp).
 - `.github/workflows/`: checks and Docker image builds.
@@ -232,6 +233,38 @@ systemctl daemon-reload
 ```
 
 Test: `echo test | mail-admin "test from $(hostname)"`.
+
+### OS updates
+
+`unattended-upgrades` installs security updates every morning (06:00-07:00),
+emails the admin a report when it installed something
+(`Unattended-Upgrade::Mail`, `MailReport "on-change"`), and reboots at 04:30
+when an update needs it. The files in `devops/production/updates/` add alerts
+for when that stops working (needs the email setup above):
+
+- `apt-daily.service.d/`: the daily package-list download gets a 1-hour time
+  limit, so a stalled download can't block the daily jobs, and emails the
+  admin if it fails.
+- `apt-daily-upgrade.service.d/`: emails the admin if the install run fails.
+  No time limit, so an install is never stopped halfway.
+- `apt-updates-check.sh` with its service and timer: every day at 09:05,
+  emails the admin if either job hasn't completed in 72 hours.
+
+Install, as root, from `devops/production/updates/`:
+
+```shell
+install -D -m 644 apt-daily.service.d/waverobotics.conf \
+  /etc/systemd/system/apt-daily.service.d/waverobotics.conf
+install -D -m 644 apt-daily-upgrade.service.d/waverobotics.conf \
+  /etc/systemd/system/apt-daily-upgrade.service.d/waverobotics.conf
+install -m 755 apt-updates-check.sh /usr/local/sbin/apt-updates-check.sh
+install -m 644 apt-updates-check.service apt-updates-check.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now apt-updates-check.timer
+```
+
+Test: `systemctl start apt-updates-check.service`, then
+`journalctl -u apt-updates-check -n 5`.
 
 ### Site email
 

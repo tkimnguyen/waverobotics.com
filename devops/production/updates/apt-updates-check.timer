@@ -1,0 +1,9 @@
+[Unit]
+Description=Check daily that the apt update and upgrade jobs ran recently
+
+[Timer]
+OnCalendar=*-*-* 09:05
+Persistent=true
+
+[Install]
+WantedBy=timers.target
