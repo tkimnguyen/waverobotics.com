@@ -1,5 +1,14 @@
 # Changes
 
+## 2026-12-26
+
+- Password reset emails work again. The site's email goes out through Google
+  Workspace's SMTP relay, and reset links point to https://waverobotics.com
+  instead of http://localhost:3000. The domain now has SPF, DKIM and DMARC
+  records, so these emails pass mail checks. All of this is site and DNS
+  settings, no code change; the README's "Site email" section describes it.
+  (#29)
+
 ## 2026-12-15
 
 - Backend on Plone 6.2.4, which includes the fixes from the Plone security

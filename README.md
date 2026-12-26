@@ -233,6 +233,30 @@ systemctl daemon-reload
 
 Test: `echo test | mail-admin "test from $(hostname)"`.
 
+### Site email
+
+Plone's own email (password resets) is separate from the server's alert mail
+above. It is all settings, none of it in this repo:
+
+- Google Workspace SMTP relay (Admin console: Apps → Google Workspace → Gmail →
+  Routing → SMTP relay service). It accepts mail from the server's IP address
+  without a login, so no password is stored, and only for addresses in the
+  domain.
+- Plone mail control panel (`/controlpanel/mail`): server
+  `smtp-relay.gmail.com`, port 587, no user name or password, sender
+  `info@waverobotics.com` ("Wave Robotics").
+- Volto Settings control panel (`/controlpanel/volto-settings`, Manager only):
+  "Frontend domain" `https://waverobotics.com`. Reset links use it; the
+  default, `http://localhost:3000`, gives broken links. A
+  `VOLTO_FRONTEND_DOMAIN` environment variable on the backend would override
+  it.
+- DNS (Cloudflare): SPF includes `_spf.google.com`, DKIM key at
+  `google._domainkey` (signing started in the Admin console under Gmail →
+  Authenticate email), DMARC `v=DMARC1; p=none` at `_dmarc`.
+
+Test: use "Forgot your password?" on the login page, and check the email's
+headers for `spf=pass`, `dkim=pass header.d=waverobotics.com` and `dmarc=pass`.
+
 ### Page load times
 
 `devops/perf/loadtime.js` loads pages in headless Chromium (Playwright), at
