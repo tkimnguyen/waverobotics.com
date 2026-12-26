@@ -2,6 +2,10 @@
 
 ## 2026-12-26
 
+- Alerts for the automatic OS updates: the daily package-list download stops
+  after an hour instead of hanging, both daily apt jobs email the admin when
+  they fail, and a daily check emails if they haven't completed in 72 hours.
+  See "OS updates" in the README. (#30)
 - Password reset emails work again. The site's email goes out through Google
   Workspace's SMTP relay, and reset links point to https://waverobotics.com
   instead of http://localhost:3000. The domain now has SPF, DKIM and DMARC
