@@ -42,6 +42,9 @@ services:
       ZODB_CACHE_SIZE: "30000"
       # Fixed path, so a recreated container does not add a new directory.
       CLIENT_HOME: /data/clienthome
+      # Site address in emails Plone sends, such as password reset links
+      # (without it they point to http://localhost:3000).
+      VOLTO_FRONTEND_DOMAIN: https://waverobotics.com
     volumes:
       # The instance var directory (filestorage/, cache/, ...) is /data; the
       # image expects blobs in /data/blobstorage, the instance has them in blobs/.

@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-26
+
+- Password reset emails link to https://waverobotics.com/passwordreset/...
+  instead of http://localhost:3000/passwordreset/.... The site's email now
+  goes out through Google Workspace's SMTP relay, set in the mail control
+  panel. (#28)
+
 ## 2026-12-15
 
 - Backend on Plone 6.2.4, which includes the fixes from the Plone security

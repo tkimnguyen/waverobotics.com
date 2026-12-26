@@ -233,6 +233,14 @@ systemctl daemon-reload
 
 Test: `echo test | mail-admin "test from $(hostname)"`.
 
+### Site email
+
+Plone's own email (password resets) goes through Google Workspace's SMTP relay
+(`smtp-relay.gmail.com`, port 587). The relay accepts the server's IP address
+without a login, so no password is stored. The settings are site data, in the
+mail control panel (`/controlpanel/mail`). `VOLTO_FRONTEND_DOMAIN` in
+`devops/production/compose.yml` sets the address in the reset links.
+
 ### Page load times
 
 `devops/perf/loadtime.js` loads pages in headless Chromium (Playwright), at
