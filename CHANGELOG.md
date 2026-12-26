@@ -2,6 +2,9 @@
 
 ## 2026-12-26
 
+- Server alert emails are easier to read: plain ASCII status symbols instead
+  of garbled ones, and the OS-update check's reason is on the last lines, so
+  it is always in the email. (#31)
 - Alerts for the automatic OS updates: the daily package-list download stops
   after an hour instead of hanging, both daily apt jobs email the admin when
   they fail, and a daily check emails if they haven't completed in 72 hours.

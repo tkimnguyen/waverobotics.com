@@ -10,26 +10,31 @@ set -euo pipefail
 
 MAX_AGE_HOURS=${1:-72}
 DIR=/var/lib/apt/periodic
-fail=0
+problems=()
 
 for stamp in update-success-stamp unattended-upgrades-stamp; do
   f="$DIR/$stamp"
   if [ ! -f "$f" ]; then
-    echo "apt-updates-check: $f is missing"
-    fail=1
+    problems+=("$f is missing")
     continue
   fi
   age_h=$(( ($(date +%s) - $(stat -c %Y "$f")) / 3600 ))
   if [ "$age_h" -ge "$MAX_AGE_HOURS" ]; then
-    echo "apt-updates-check: $stamp is $age_h hours old (limit $MAX_AGE_HOURS)"
-    fail=1
+    problems+=("$stamp is $age_h hours old (limit $MAX_AGE_HOURS)")
   else
     echo "apt-updates-check: $stamp is $age_h hours old"
   fi
 done
 
-if [ "$fail" -ne 0 ]; then
-  systemctl list-timers --all --no-pager apt-daily.timer apt-daily-upgrade.timer || true
-  systemctl status --no-pager apt-daily.service apt-daily-upgrade.service || true
+if [ "${#problems[@]}" -eq 0 ]; then
+  exit 0
 fi
-exit "$fail"
+
+# Context first, the problem last: the failure email shows only the last
+# 40 log lines.
+LC_ALL=C systemctl list-timers --all --no-pager apt-daily.timer apt-daily-upgrade.timer || true
+LC_ALL=C systemctl status --no-pager --lines=0 apt-daily.service apt-daily-upgrade.service || true
+for p in "${problems[@]}"; do
+  echo "apt-updates-check: PROBLEM: $p"
+done
+exit 1
