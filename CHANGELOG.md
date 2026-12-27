@@ -2,6 +2,9 @@
 
 ## 2026-12-26
 
+- Daily copy of the nightly backups to a Mac (`devops/backup-pull/`), through
+  an SSH key that can only read the backups folder; the Mac notifies on
+  failure and the server emails if no copy has been made in 72 hours. (#32)
 - Server alert emails are easier to read: plain ASCII status symbols instead
   of garbled ones, and the OS-update check's reason is on the last lines, so
   it is always in the email. (#31)

@@ -27,6 +27,7 @@ Open work is listed in [TODO.md](TODO.md); changes are in
 - `devops/production/backup/`: the nightly content backup (script and systemd units).
 - `devops/production/alerts/`: email alerts from the server (failed services, full disk).
 - `devops/production/updates/`: alerts for the automatic OS updates (failed or stalled).
+- `devops/backup-pull/`: daily copy of the server's backups to a Mac.
 - `devops/perf/loadtime.js`: measures full page loads in a headless browser.
 - `docs/slides/`: slides about the site for the team (Marp).
 - `.github/workflows/`: checks and Docker image builds.
@@ -206,6 +207,53 @@ install -D -m 644 plone-backup.service.d/notify-failure.conf \
 systemctl daemon-reload
 systemctl enable --now plone-backup-check.timer
 ```
+
+### Copy of the backups on a Mac
+
+`devops/backup-pull/` copies the nightly backups (database backups and the
+latest blob snapshot, about 750 MB) from the server to a Mac every morning.
+The copies contain user accounts: keep them on an encrypted disk (FileVault).
+
+- On the Mac, `pull-backups.sh` runs daily at 08:00 from the launchd agent
+  `com.waverobotics.backup-pull` (at wake if the Mac was asleep). It writes one
+  folder per day to `~/Backups/waverobotics/<date>/{filestorage,blobs}`, files
+  unchanged since the day before hard-linked, keeps 7 days, and shows a macOS
+  notification if a copy fails or the newest database backup is over 30 hours
+  old. Log: `~/Library/Logs/waverobotics-backup-pull.log`.
+- The Mac's SSH key is in `~plone/.ssh/authorized_keys` with
+  `restrict,command="/usr/local/sbin/backup-pull-rrsync"`: it can only read
+  `/home/plone/backups` with rsync (no shell, no writes). Pulls only work from
+  addresses the Linode firewall allows for SSH.
+- On the server, `backup-pull-check` (daily 09:10) emails the admin if no pull
+  has connected in 72 hours.
+
+Server, as root, from `devops/backup-pull/`:
+
+```shell
+install -m 755 backup-pull-rrsync backup-pull-check.sh /usr/local/sbin/
+install -m 644 backup-pull-check.service backup-pull-check.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now backup-pull-check.timer
+# then add the Mac's public key to ~plone/.ssh/authorized_keys (mode 600):
+# restrict,command="/usr/local/sbin/backup-pull-rrsync" ssh-ed25519 AAAA... comment
+```
+
+Mac, from `devops/backup-pull/`:
+
+```shell
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/waverobotics_backup_pull
+mkdir -p ~/.local/bin ~/.config ~/Library/LaunchAgents
+install -m 755 pull-backups.sh ~/.local/bin/waverobotics-pull-backups
+echo 'HOST=plone@<server address>' > ~/.config/waverobotics-backup-pull.conf
+sed "s|__HOME__|$HOME|g" com.waverobotics.backup-pull.plist \
+  > ~/Library/LaunchAgents/com.waverobotics.backup-pull.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.waverobotics.backup-pull.plist
+launchctl kickstart gui/$(id -u)/com.waverobotics.backup-pull  # first run now
+```
+
+To restore from the Mac copy, copy a day's `filestorage/` and `blobs/` back to
+the server's `/home/plone/backups/` layout and follow the restore steps in
+`plone-backup.sh`.
 
 ### Email alerts
 

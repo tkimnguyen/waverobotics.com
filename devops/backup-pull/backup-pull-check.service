@@ -1,0 +1,7 @@
+[Unit]
+Description=Check that the backups were pulled to the Mac recently
+OnFailure=notify-failure@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/backup-pull-check.sh 72

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Forced command for the backup-pull SSH key in ~plone/.ssh/authorized_keys.
+# Records the time of each pull (for backup-pull-check), then lets the key do
+# nothing but read /home/plone/backups with rsync.
+touch /home/plone/.backup-last-pull
+exec /usr/bin/rrsync -ro /home/plone/backups
