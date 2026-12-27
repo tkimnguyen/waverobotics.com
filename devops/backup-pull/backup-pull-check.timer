@@ -1,0 +1,9 @@
+[Unit]
+Description=Check daily that the backups were pulled to the Mac recently
+
+[Timer]
+OnCalendar=*-*-* 09:10
+Persistent=true
+
+[Install]
+WantedBy=timers.target
